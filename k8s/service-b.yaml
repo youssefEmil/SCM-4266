@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-b
+  namespace: scm-4266
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-b
+  template:
+    metadata:
+      labels:
+        app: service-b
+    spec:
+      containers:
+        - name: service-b
+          image: copy-availability-4266:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 50051
+          env:
+            - name: GRPC_PORT
+              value: "50051"
+            - name: ASSIGNMENT_CONFIG_PATH
+              value: "/app/config/assignment-config.json"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-b
+  namespace: scm-4266
+spec:
+  selector:
+    app: service-b
+  ports:
+    - name: grpc
+      port: 50051
+      targetPort: 50051

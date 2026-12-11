@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    GRPC_PORT=50051
+
+RUN pip install --no-cache-dir grpcio grpcio-tools
+
+COPY config/assignment-config.json /app/config/assignment-config.json
+COPY protos/availability.proto /app/protos/availability.proto
+COPY src/service_b/server.py /app/src/service_b/server.py
+
+RUN python3 -m grpc_tools.protoc \
+    -I /app/protos \
+    --python_out=/app/src/service_b \
+    --grpc_python_out=/app/src/service_b \
+    /app/protos/availability.proto
+
+EXPOSE 50051
+CMD ["python3", "/app/src/service_b/server.py"]

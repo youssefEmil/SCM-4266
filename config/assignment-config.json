@@ -1,0 +1,21 @@
+{
+  "assignmentNumber": 4266,
+  "studentId": "2124265",
+  "project": "Library",
+  "serviceA": "Loan",
+  "serviceB": "Copy availability",
+  "namespace": "scm-4266",
+  "images": {
+    "serviceA": "library-loan-4266:1.0.0",
+    "serviceB": "copy-availability-4266:1.0.0"
+  },
+  "businessRule": {
+    "rule": "A borrower may hold no more than 3 active copies across all titles.",
+    "maxActiveCopiesPerBorrower": 3
+  },
+  "initialResources": [
+    { "resourceId": "4266-R1", "initialCapacity": 4286 },
+    { "resourceId": "4266-R2", "initialCapacity": 4291 },
+    { "resourceId": "4266-R3", "initialCapacity": 4296 }
+  ]
+}

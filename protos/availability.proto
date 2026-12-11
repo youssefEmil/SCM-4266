@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package availability.v1;
+
+service AvailabilityService {
+  rpc GetAvailability (GetAvailabilityRequest) returns (AvailabilityResponse);
+  rpc ReserveCapacity (CapacityOperationRequest) returns (CapacityOperationResponse);
+  rpc AdjustCapacity (AdjustCapacityRequest) returns (CapacityOperationResponse);
+  rpc ReleaseCapacity (ReleaseCapacityRequest) returns (CapacityOperationResponse);
+  rpc ResetAvailability (ResetAvailabilityRequest) returns (ResetAvailabilityResponse);
+}
+
+message GetAvailabilityRequest {
+  string resource_id = 1;
+}
+
+message AvailabilityResponse {
+  bool ok = 1;
+  string message = 2;
+  string resource_id = 3;
+  int32 remaining_capacity = 4;
+  int32 initial_capacity = 5;
+}
+
+message CapacityOperationRequest {
+  string transaction_id = 1;
+  string resource_id = 2;
+  int32 quantity = 3;
+}
+
+message AdjustCapacityRequest {
+  string transaction_id = 1;
+  string resource_id = 2;
+  int32 new_quantity = 3;
+}
+
+message ReleaseCapacityRequest {
+  string transaction_id = 1;
+  string resource_id = 2;
+}
+
+message CapacityOperationResponse {
+  bool ok = 1;
+  string message = 2;
+  string resource_id = 3;
+  int32 remaining_capacity = 4;
+}
+
+message ResetAvailabilityRequest {}
+
+message ResetAvailabilityResponse {
+  bool ok = 1;
+  string message = 2;
+}
