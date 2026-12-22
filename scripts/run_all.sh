@@ -7,7 +7,7 @@ cd "${REPO_ROOT}"
 
 CLUSTER_NAME="scm-4266"
 NAMESPACE="scm-4266"
-IMAGE_A="library-loan-4266:1.0.0"
+IMAGE_A="library-loan-4266:1.0.2"
 IMAGE_B="copy-availability-4266:1.0.0"
 
 if [[ -z "${JWT_SECRET:-}" ]]; then
