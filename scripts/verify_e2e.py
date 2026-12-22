@@ -10,7 +10,9 @@ from pathlib import Path
 import jwt
 
 BASE_URL = os.environ.get("SERVICE_A_URL", "http://127.0.0.1:8000")
-JWT_SECRET = os.environ.get("JWT_SECRET", "runtime-secret-scm-4266")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise SystemExit("ERROR: Set JWT_SECRET before running E2E tests.")
 ISSUER = os.environ.get("JWT_ISSUER", "scm-4266-auth")
 AUDIENCE = os.environ.get("JWT_AUDIENCE", "scm-4266-api")
 
