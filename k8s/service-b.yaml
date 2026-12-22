@@ -24,6 +24,16 @@ spec:
               value: "50051"
             - name: ASSIGNMENT_CONFIG_PATH
               value: "/app/config/assignment-config.json"
+          readinessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 50051
+            initialDelaySeconds: 6
+            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service

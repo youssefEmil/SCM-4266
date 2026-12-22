@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     JWT_ISSUER=scm-4266-auth \
     JWT_AUDIENCE=scm-4266-api
 
-RUN pip install --no-cache-dir fastapi uvicorn pyjwt grpcio grpcio-tools
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY config/assignment-config.json /app/config/assignment-config.json
 COPY protos/availability.proto /app/protos/availability.proto
