@@ -346,3 +346,290 @@ sequenceDiagram
 | SOAP Client | Sends XML-based SOAP requests |
 | WebSocket Client | Receives real-time notifications |
 
+
+---
+
+# Additional Detailed Diagrams
+
+## 17. REST API Operations
+
+```mermaid
+flowchart TD
+    Client["REST Client / Swagger"]
+    A["Service A"]
+    Create["POST /loans"]
+    Read["GET /loans"]
+    GetOne["GET /loans/{loan_id}"]
+    Update["Update Loan"]
+    Cancel["Cancel Loan"]
+    Auth["JWT Authentication"]
+    Permission["Role / Permission Check"]
+
+    Client --> A
+    A --> Auth
+    Auth --> Permission
+    Permission --> Create
+    Permission --> Read
+    Permission --> GetOne
+    Permission --> Update
+    Permission --> Cancel
+```
+
+## 18. gRPC Service B Methods
+
+```mermaid
+flowchart TB
+    A["Service A"]
+    B["Service B — gRPC Server"]
+
+    A -->|"GetAvailability"| B
+    A -->|"ReserveCapacity"| B
+    A -->|"AdjustCapacity"| B
+    A -->|"ReleaseCapacity"| B
+    A -->|"Reset"| B
+
+    B --> Availability["Read Available Capacity"]
+    B --> Reserve["Reserve Copies"]
+    B --> Adjust["Adjust Capacity"]
+    B --> Release["Release Reserved Copies"]
+    B --> Reset["Reset Capacity State"]
+```
+
+## 19. Loan Reservation Business Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant A as Service A
+    participant B as Service B
+
+    Client->>A: Create Loan Request
+    A->>A: Validate Borrower and Quantity
+    A->>A: Check Active Loan Limit
+    A->>B: ReserveCapacity
+    B->>B: Check Available Capacity
+
+    alt Capacity Available
+        B-->>A: Reservation Successful
+        A->>A: Create Loan Record
+        A-->>Client: 201 Created
+    else Capacity Insufficient
+        B-->>A: Reservation Rejected
+        A-->>Client: Operation Rejected
+    end
+```
+
+## 20. Capacity Reservation and Release
+
+```mermaid
+flowchart TD
+    Start["Loan Operation"]
+    Type{"Operation Type?"}
+
+    Reserve["Reserve Capacity"]
+    Release["Release Capacity"]
+
+    Check{"Capacity Available?"}
+    Update["Update Capacity"]
+    Reject["Reject Operation"]
+    Result["Return Result"]
+
+    Start --> Type
+    Type -->|"Create Loan"| Reserve
+    Type -->|"Cancel / Return Loan"| Release
+
+    Reserve --> Check
+    Check -->|"Yes"| Update
+    Check -->|"No"| Reject
+
+    Release --> Update
+    Update --> Result
+    Reject --> Result
+```
+
+## 21. Failed Reservation — State Protection
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant A as Service A
+    participant B as Service B
+
+    Client->>A: Create Loan
+    A->>A: Validate Request
+    A->>B: ReserveCapacity
+    B->>B: Check Capacity
+    B-->>A: Reservation Failed
+    A->>A: Do Not Create Loan
+    A-->>Client: Rejected Response
+
+    Note over A,B: No successful reservation means no new active loan.
+```
+
+## 22. Borrower Active Loan Limit
+
+```mermaid
+flowchart TD
+    Request["New Loan Request"]
+    Count["Count Active Loans / Copies"]
+    Limit{"Would Limit Exceed 3?"}
+    Reject["Reject Request"]
+    Continue["Continue Reservation"]
+    Reserve["Reserve Capacity"]
+    Create["Create Loan"]
+
+    Request --> Count
+    Count --> Limit
+    Limit -->|"Yes"| Reject
+    Limit -->|"No"| Continue
+    Continue --> Reserve
+    Reserve --> Create
+```
+
+## 23. SOAP WSDL Contract
+
+```mermaid
+flowchart TD
+    WSDL["WSDL Document"]
+    Types["Types"]
+    Messages["Messages"]
+    PortType["PortType / Operations"]
+    Binding["Binding"]
+    Service["Service Endpoint"]
+
+    WSDL --> Types
+    WSDL --> Messages
+    WSDL --> PortType
+    WSDL --> Binding
+    WSDL --> Service
+
+    Types --> Schema["XML Schema"]
+    Messages --> Request["Request / Response Messages"]
+    PortType --> Operation["GetAvailability"]
+    Binding --> Protocol["SOAP over HTTP"]
+    Service --> Endpoint["/soap"]
+```
+
+## 24. WebSocket Connection Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Disconnected
+    Disconnected --> Connecting: WebSocket Handshake
+    Connecting --> Authenticated: Valid JWT
+    Connecting --> Disconnected: Invalid JWT
+    Authenticated --> Subscribed: Subscribe Resource
+    Subscribed --> Subscribed: Receive Event
+    Subscribed --> Disconnected: Client Disconnects
+    Authenticated --> Disconnected: Client Disconnects
+    Disconnected --> [*]
+```
+
+## 25. WebSocket Event Publishing
+
+```mermaid
+flowchart TD
+    Operation["Successful Loan Operation"]
+    Event["Create Event Payload"]
+    Publish["WS_HUB.publish()"]
+    Find["Find Subscribers for Resource"]
+    Send["Send Event to Connected Clients"]
+    Client["WebSocket Client Receives Event"]
+
+    Operation --> Event
+    Event --> Publish
+    Publish --> Find
+    Find --> Send
+    Send --> Client
+```
+
+## 26. Loan Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active: Loan Created
+    Active --> Cancelled: Cancel Loan
+    Active --> Returned: Return Loan
+    Cancelled --> [*]
+    Returned --> [*]
+```
+
+## 27. Internal Kubernetes Service Communication
+
+```mermaid
+flowchart LR
+    SA["Service A Pod"]
+    DNS["Kubernetes DNS"]
+    SB["service-b Service"]
+    PB["Service B Pod"]
+
+    SA -->|"service-b.scm-4266.svc.cluster.local"| DNS
+    DNS --> SB
+    SB --> PB
+    PB -->|"gRPC Response"| SA
+```
+
+## 28. Authentication Roles
+
+```mermaid
+flowchart TD
+    Request["Incoming Request"]
+    JWT["Validate JWT"]
+    Role{"User Role?"}
+
+    User["User Operations"]
+    Admin["Admin Operations"]
+    Denied["403 Forbidden"]
+
+    Request --> JWT
+    JWT --> Role
+    Role -->|"user"| User
+    Role -->|"admin"| Admin
+    Role -->|"Insufficient Permission"| Denied
+```
+
+## 29. Service B Unavailable
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant A as Service A
+    participant B as Service B
+
+    Client->>A: Create Loan Request
+    A->>A: Authenticate and Validate
+    A->>B: gRPC Request
+    Note over B: Service B Unavailable
+    A-->>A: gRPC Communication Error
+    A-->>Client: HTTP 503 Service Unavailable
+    Note over A,B: Loan operation cannot complete.
+```
+
+## 30. End-to-End Project Flow
+
+```mermaid
+flowchart TB
+    Client["Client"]
+    API["Service A — FastAPI"]
+    Security["JWT Security"]
+    Business["Loan Business Logic"]
+    GRPC["gRPC Communication"]
+    ServiceB["Service B — Capacity"]
+    Storage["Loan State"]
+    Hub["WS_HUB"]
+    Subscriber["WebSocket Subscribers"]
+
+    Client --> API
+    API --> Security
+    Security --> Business
+    Business --> GRPC
+    GRPC --> ServiceB
+    ServiceB --> GRPC
+    GRPC --> Business
+    Business --> Storage
+    Business --> Hub
+    Hub --> Subscriber
+    Business --> API
+    API --> Client
+```
+
